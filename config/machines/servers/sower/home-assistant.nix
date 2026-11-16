@@ -53,9 +53,9 @@ in
   };
 
   virtualisation.oci-containers.containers.home-assistant = mkPin {
-    image = "ghcr.io/home-assistant/home-assistant:2026.6.1";
-    imageDigest = "sha256:59aa8824955c9db491b75d2eebe42bd68494f80c2ec69ec0d66d9dae37d37514";
-    sha256 = "sha256-dAbiV/GlD/Q/59wZKcygYv6o4U8e0HXKWdsTdF5mjt8=";
+    image = "ghcr.io/home-assistant/home-assistant:2026.11.1";
+    imageDigest = "sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82";
+    sha256 = "sha256-icq0PuPs9TcBjJ9QYqe/Zi11Yhh+mLqSLp2g1QvEoes=";
     environment.TZ = "America/Los_Angeles";
     ports = [ "${home-assistant-port}:${home-assistant-port}" ];
 
