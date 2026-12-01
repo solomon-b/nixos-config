@@ -6,11 +6,30 @@
 # A queue file is deleted after one try, also when the import fails. A failed
 # folder stays in the downloads folder. The script exits 1 if any import
 # failed, so the failure shows in the journal.
+#
+# Each folder gets one line in BEETS_STATUS_FILE: time, result, path. The
+# result is imported, skipped, failed, or rejected. beet import -q exits 0
+# for an import and for a skip, so audio files left in the folder mean skipped.
 set -euo pipefail
 
 queue="${BEETS_QUEUE_DIR:?}"
 downloads=$(realpath -e -- "${BEETS_DOWNLOADS_DIR:?}")
+status_file="${BEETS_STATUS_FILE:?}"
+read -r -a audio_exts <<<"${BEETS_AUDIO_EXTS:?}"
 failed=0
+
+record() {
+  printf '%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" >>"$status_file"
+}
+
+has_audio() {
+  local args=() ext
+  for ext in "${audio_exts[@]}"; do
+    args+=(-o -iname "*.$ext")
+  done
+  # beets can remove the folder after a move. A missing folder has no audio.
+  [ -n "$(find "$1" -type f \( "${args[@]:1}" \) -print -quit 2>/dev/null)" ]
+}
 
 for entry in "$queue"/*; do
   [ -f "$entry" ] || continue
@@ -22,10 +41,16 @@ for entry in "$queue"/*; do
     echo "beets-import: importing $(printf '%q' "$path")"
     if ! beets-run import -q -- "$path"; then
       echo "beets-import: import failed for $(printf '%q' "$path")" >&2
+      record failed "$path"
       failed=1
+    elif has_audio "$path"; then
+      record skipped "$path"
+    else
+      record imported "$path"
     fi
   else
     echo "beets-import: rejected $(printf '%q' "$requested")" >&2
+    record rejected "$requested"
   fi
 
   rm -f -- "$entry"

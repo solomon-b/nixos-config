@@ -7,6 +7,11 @@
 let
   stateDir = "/var/lib/beets";
   queueDir = "/var/lib/beets-queue";
+  statusFile = "/var/lib/beets-status/import-status.tsv";
+  downloadsDir = "/mnt/slskd/downloads";
+
+  # A folder with one of these files still has an album in it.
+  audioExts = "mp3 flac m4a ogg opus wav aac alac aiff ape wv wma";
 
   config = (pkgs.formats.yaml { }).generate "beets.yaml" {
     library = "${stateDir}/musiclibrary.db";
@@ -78,8 +83,20 @@ let
 
   import-queue = pkgs.writeShellApplication {
     name = "beets-import-queue";
-    runtimeInputs = [ beets-run pkgs.coreutils ];
+    runtimeInputs = [ beets-run pkgs.coreutils pkgs.findutils ];
     text = builtins.readFile ./beets-import-queue.sh;
+  };
+
+  # Lists the download folders that still have audio, with their last import
+  # result. It reads only world-readable files, so it needs no sudo.
+  beets-status = pkgs.writeShellApplication {
+    name = "beets-status";
+    runtimeInputs = [ pkgs.coreutils pkgs.findutils pkgs.gawk ];
+    text = ''
+      export BEETS_STATUS_FILE=${statusFile}
+      export BEETS_DOWNLOADS_DIR=${downloadsDir}
+      export BEETS_AUDIO_EXTS="${audioExts}"
+    '' + builtins.readFile ./beets-status.sh;
   };
 in
 {
@@ -94,6 +111,8 @@ in
     "d ${stateDir} 0750 beets beets -"
     # slskd writes queue files. The setgid bit gives them the beets group.
     "d ${queueDir} 2770 slskd beets -"
+    # The status file holds only folder names. Anyone can read it.
+    "d /var/lib/beets-status 0755 beets beets -"
   ];
 
   systemd.paths.beets-import = {
@@ -106,7 +125,9 @@ in
     unitConfig.RequiresMountsFor = [ "/mnt/media" "/mnt/slskd" ];
     environment = {
       BEETS_QUEUE_DIR = queueDir;
-      BEETS_DOWNLOADS_DIR = "/mnt/slskd/downloads";
+      BEETS_DOWNLOADS_DIR = downloadsDir;
+      BEETS_STATUS_FILE = statusFile;
+      BEETS_AUDIO_EXTS = audioExts;
     };
     serviceConfig = {
       Type = "oneshot";
@@ -116,5 +137,5 @@ in
     };
   };
 
-  users.users.solomon.packages = [ beet-cli ];
+  users.users.solomon.packages = [ beet-cli beets-status ];
 }
