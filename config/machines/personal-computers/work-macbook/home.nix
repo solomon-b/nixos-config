@@ -46,18 +46,21 @@
   # ~/.zprofile is no longer read. Re-expose brew by setting its env statically
   # rather than `eval "$(brew shellenv)"`, which would spawn brew on every shell
   # start (expensive given this machine's ~270ms exec tax).
-  # Karabiner-Elements (installed via Homebrew) config. Caps Lock acts as Control
-  # when held and Escape when tapped. Managed declaratively, so the Karabiner GUI
-  # can't persist its own edits to this file — change the mapping here instead.
+  # Karabiner-Elements (installed via Homebrew) config. ./karabiner.json is the
+  # source of truth.
   #
-  # force = true: Karabiner writes a default karabiner.json on first launch, which
-  # home-manager would otherwise refuse to clobber. This lets our version win.
-  # Karabiner reads rules fine from the read-only symlink; it just can't save GUI
-  # changes back (it may log a harmless "cannot save" — expected).
-  xdg.configFile."karabiner/karabiner.json" = {
-    source = ./karabiner.json;
-    force = true;
-  };
+  # Karabiner 17 shows a warning when karabiner.json is not writable. A home-manager
+  # symlink points into the read-only Nix store, so it causes this warning.
+  # Instead, copy the file as a normal writable file on each activation.
+  # A GUI edit lasts until the next activation. Then this copy replaces it.
+  # Change the mapping in ./karabiner.json to keep it.
+  #
+  # Do not use xdg.configFile here. Home-manager skips the link when the target is
+  # a regular file with the same content as the source.
+  home.activation.karabinerConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run mkdir -p "$HOME/.config/karabiner"
+    run install -m 644 ${./karabiner.json} "$HOME/.config/karabiner/karabiner.json"
+  '';
 
   # ~/.local/bin was added to PATH by the corp ~/.zprofile / ~/.zshrc, but
   # home-manager relocated ZDOTDIR to ~/.config/zsh so those files are no longer
