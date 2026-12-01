@@ -2,6 +2,7 @@
 
 {
   imports = [
+    ./beets.nix
     ./hardware.nix
     #./hoogle.nix
     ./home-assistant.nix

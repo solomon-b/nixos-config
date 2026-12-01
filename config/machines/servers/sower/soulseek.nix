@@ -1,5 +1,13 @@
 { config, lib, pkgs, ... }:
 
+let
+  # Adds each completed download folder to the beets queue (see beets.nix).
+  slskd-queue-download = pkgs.writeShellApplication {
+    name = "slskd-queue-download";
+    runtimeInputs = [ pkgs.jq pkgs.coreutils ];
+    text = builtins.readFile ./slskd-queue-download.sh;
+  };
+in
 {
   services.slskd = {
     enable = true;
@@ -16,6 +24,11 @@
       downloads = "/mnt/slskd/downloads";
       incomplete = "/mnt/slskd/incomplete";
     };
+    settings.integration.scripts.beets_queue = {
+      on = [ "DownloadDirectoryComplete" ];
+      run.executable = "${slskd-queue-download}/bin/slskd-queue-download";
+    };
+
     domain = "soulseek.service.home.arpa";
     environmentFile = /var/lib/slskd/env;
     # Figure out how to use SOPS secrets:
@@ -24,6 +37,9 @@
 
   # Do not start slskd before its NFS directories are mounted.
   systemd.services.slskd.unitConfig.RequiresMountsFor = [ "/mnt/slskd" "/mnt/media" ];
+
+  # slskd runs with ProtectSystem=strict. The event script writes here.
+  systemd.services.slskd.serviceConfig.ReadWritePaths = [ "/var/lib/beets-queue" ];
 
   networking.firewall = {
     enable = true;
