@@ -8,9 +8,15 @@
 # failed, so the failure shows in the journal.
 #
 # Each folder gets one line in BEETS_STATUS_FILE: time, result, path. The
-# result is imported, skipped, failed, or rejected. beet import -q exits 0
-# for an import and for a skip, so audio files left in the folder mean skipped.
-# After an import, the script deletes the folder and the files left in it.
+# result is one of these:
+#   rejected  the path is not a folder under the downloads folder.
+#   empty     the folder has no audio. beets does not run.
+#   failed    beet import exited with an error.
+#   skipped   audio is still in the folder after the import.
+#   imported  no audio is left after the import.
+# beet import -q exits 0 for an import and for a skip, so the script looks for
+# audio to tell them apart. After empty and imported, the script deletes the
+# folder and the files left in it.
 set -euo pipefail
 
 queue="${BEETS_QUEUE_DIR:?}"
@@ -38,7 +44,16 @@ for entry in "$queue"/*; do
   requested=$(head -n 1 -- "$entry")
   path=$(realpath -e -- "$requested" 2>/dev/null || true)
 
-  if [ -n "$path" ] && [ -d "$path" ] && [[ "$path" == "$downloads"/* ]]; then
+  # The path check makes sure that each rm -rf below gets a folder under the
+  # downloads folder, never the downloads folder.
+  if [ -z "$path" ] || [ ! -d "$path" ] || [[ "$path" != "$downloads"/* ]]; then
+    echo "beets-import: rejected $(printf '%q' "$requested")" >&2
+    record rejected "$requested"
+  elif ! has_audio "$path"; then
+    echo "beets-import: no audio in $(printf '%q' "$path")"
+    record empty "$path"
+    rm -rf -- "$path"
+  else
     echo "beets-import: importing $(printf '%q' "$path")"
     if ! beets-run import -q -- "$path"; then
       echo "beets-import: import failed for $(printf '%q' "$path")" >&2
@@ -47,15 +62,11 @@ for entry in "$queue"/*; do
     elif has_audio "$path"; then
       record skipped "$path"
     else
-      record imported "$path"
       # beets keeps the folder that it imports, with the files that are not
-      # audio. The path check above makes sure that this is a folder under
-      # the downloads folder, never the downloads folder.
+      # audio.
+      record imported "$path"
       rm -rf -- "$path"
     fi
-  else
-    echo "beets-import: rejected $(printf '%q' "$requested")" >&2
-    record rejected "$requested"
   fi
 
   rm -f -- "$entry"
