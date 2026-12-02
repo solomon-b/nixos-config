@@ -10,8 +10,9 @@ let
   statusFile = "/var/lib/beets-status/import-status.tsv";
   downloadsDir = "/mnt/slskd/downloads";
 
-  # A folder with one of these files still has an album in it.
-  audioExts = "mp3 flac m4a ogg opus wav aac alac aiff ape wv wma";
+  # A folder with one of these files still has an album in it. The import
+  # deletes a folder that has none of them, so a missing format is lost.
+  audioExts = "mp3 flac m4a ogg opus wav aac alac aiff aif ape wv wma dsf dff mpc shn tta mka";
 
   config = (pkgs.formats.yaml { }).generate "beets.yaml" {
     library = "${stateDir}/musiclibrary.db";

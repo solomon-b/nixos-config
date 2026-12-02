@@ -10,6 +10,7 @@
 # Each folder gets one line in BEETS_STATUS_FILE: time, result, path. The
 # result is imported, skipped, failed, or rejected. beet import -q exits 0
 # for an import and for a skip, so audio files left in the folder mean skipped.
+# After an import, the script deletes the folder and the files left in it.
 set -euo pipefail
 
 queue="${BEETS_QUEUE_DIR:?}"
@@ -47,6 +48,10 @@ for entry in "$queue"/*; do
       record skipped "$path"
     else
       record imported "$path"
+      # beets keeps the folder that it imports, with the files that are not
+      # audio. The path check above makes sure that this is a folder under
+      # the downloads folder, never the downloads folder.
+      rm -rf -- "$path"
     fi
   else
     echo "beets-import: rejected $(printf '%q' "$requested")" >&2
