@@ -16,7 +16,9 @@
 #   imported  no audio is left after the import.
 # beet import -q exits 0 for an import and for a skip, so the script looks for
 # audio to tell them apart. After empty and imported, the script deletes the
-# folder and the files left in it.
+# folder and the files left in it. After skipped, it moves the folder to
+# _untagged in the downloads folder. After failed, it moves it to _failed. New
+# downloads stay at the top level, so each place holds one kind of folder.
 set -euo pipefail
 
 queue="${BEETS_QUEUE_DIR:?}"
@@ -38,6 +40,29 @@ has_audio() {
   [ -n "$(find "$1" -type f \( "${args[@]:1}" \) -print -quit 2>/dev/null)" ]
 }
 
+# Moves folder $1 into $downloads/$2 and prints the new path. A name that is
+# already there gets a suffix: Disc 1, then Disc 1.2. A folder that is already
+# in $2 stays where it is. If the move fails, prints the old path.
+move_to() {
+  local dir="$downloads/$2" name dest i=1
+  if [ "$(dirname -- "$1")" = "$dir" ]; then
+    printf '%s' "$1"
+    return
+  fi
+  name=$(basename -- "$1")
+  dest="$dir/$name"
+  while [ -e "$dest" ]; do
+    i=$((i + 1))
+    dest="$dir/$name.$i"
+  done
+  if mkdir -p -- "$dir" && mv -T -- "$1" "$dest"; then
+    printf '%s' "$dest"
+  else
+    echo "beets-import: cannot move $(printf '%q' "$1") to $2" >&2
+    printf '%s' "$1"
+  fi
+}
+
 for entry in "$queue"/*; do
   [ -f "$entry" ] || continue
 
@@ -57,10 +82,11 @@ for entry in "$queue"/*; do
     echo "beets-import: importing $(printf '%q' "$path")"
     if ! beets-run import -q -- "$path"; then
       echo "beets-import: import failed for $(printf '%q' "$path")" >&2
+      [ -d "$path" ] && path=$(move_to "$path" _failed)
       record failed "$path"
       failed=1
     elif has_audio "$path"; then
-      record skipped "$path"
+      record skipped "$(move_to "$path" _untagged)"
     else
       # beets keeps the folder that it imports, with the files that are not
       # audio.
