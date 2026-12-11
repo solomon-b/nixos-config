@@ -35,9 +35,9 @@ in
 
   virtualisation.oci-containers.containers = {
     tubearchivist = mkPin {
-      image = "bbilly1/tubearchivist:v0.6.0";
-      imageDigest = "sha256:0cbc18aa953c72ec7dfdd6f8fa7c2fe89b5d04489857d7baa354fecbd6181e69";
-      sha256 = "sha256-L3HleF9v9zcgO8qhzlGZFi8bG9KpesdiKd6ww/+woDk=";
+      image = "bbilly1/tubearchivist:v0.6.1";
+      imageDigest = "sha256:f316baf5263588f47f63343e9145c59c59c1b37489249c2c303f5ea8c430a9e6";
+      sha256 = "sha256-h1+ehS4kQxVWVbIhJ+oJ4c2Yq/ngufogCBOfFtcuIYY=";
 
       ports = [ "8000:8000" ];
 
@@ -91,9 +91,9 @@ in
     };
 
     archivist-redis = mkPin {
-      image = "redis:8.10.3";
-      imageDigest = "sha256:1f88291b4c57bdf249f02eb085a8669889b2d2954e91d4de5118a5da6b78dd53";
-      sha256 = "sha256-HrVR03KEkZ8/DtTJpMkAeodeuorVu60PQbQNZP5PkE4=";
+      image = "redis:8.10.5";
+      imageDigest = "sha256:184618d4c643e37e052b8a9903bf90f183ff31bd0d3e47ca990a33e219362dd0";
+      sha256 = "sha256-aZGz1GK+Xgr4nJNjrkpy6EONT3ereQ9uyrKt8FouhKo=";
 
       ports = [ "6379:6379" ];
 
