@@ -41,7 +41,8 @@ in
       imageDigest = "sha256:f316baf5263588f47f63343e9145c59c59c1b37489249c2c303f5ea8c430a9e6";
       sha256 = "sha256-h1+ehS4kQxVWVbIhJ+oJ4c2Yq/ngufogCBOfFtcuIYY=";
 
-      ports = [ "8000:8000" ];
+      # Only nginx on this host uses the port.
+      ports = [ "127.0.0.1:8000:8000" ];
 
       volumes = [
         "${media}:/youtube"
@@ -134,6 +135,6 @@ in
   };
 
   services.nginx.virtualHosts."tubearchivist.service.home.arpa" = {
-    locations."/".proxyPass = "http://localhost:8000";
+    locations."/".proxyPass = "http://127.0.0.1:8000";
   };
 }
