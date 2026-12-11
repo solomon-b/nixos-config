@@ -5,7 +5,10 @@
     enable = true;
     settings =
       {
-        Address = "127.0.0.1";
+        # Listen on all interfaces. A tailnet client can then use the port
+        # directly, without the home.arpa name. The firewall keeps the port
+        # closed on the LAN.
+        Address = "0.0.0.0";
         Port = 4533;
         MusicFolder = "/mnt/media/Music";
       };
