@@ -58,6 +58,10 @@ in
         TZ = "America/Los_Angeles";
       };
 
+      # Run as the owner of the TrueNAS media and cache datasets. The files on
+      # them already have this owner, so no chown is necessary.
+      user = "1004:1006";
+
       dependsOn = [ "archivist-es" "archivist-redis" ];
 
       extraOptions = [
