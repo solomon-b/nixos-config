@@ -33,6 +33,8 @@ in
     ];
   };
 
+  # The containers reach each other on tubearchivist-br. Do not publish the
+  # ES or redis ports. A docker port mapping bypasses the NixOS firewall.
   virtualisation.oci-containers.containers = {
     tubearchivist = mkPin {
       image = "bbilly1/tubearchivist:v0.6.1";
@@ -77,8 +79,6 @@ in
         "path.repo" = "/usr/share/elasticsearch/data/snapshot";
       };
 
-      ports = [ "9200:9200" ];
-
       volumes = [
         "es:/usr/share/elasticsearch/data"
       ];
@@ -94,8 +94,6 @@ in
       image = "redis:8.10.5";
       imageDigest = "sha256:184618d4c643e37e052b8a9903bf90f183ff31bd0d3e47ca990a33e219362dd0";
       sha256 = "sha256-aZGz1GK+Xgr4nJNjrkpy6EONT3ereQ9uyrKt8FouhKo=";
-
-      ports = [ "6379:6379" ];
 
       volumes = [
         "es:/usr/share/elasticsearch/data"
