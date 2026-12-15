@@ -84,6 +84,12 @@
 
     # Desktop Secrets
     pinentry-gtk2
+    # TODO: Remove pass when the passage migration is complete.
+    # lowPrio lets the passmenu wrapper in ui/dmenu win.
+    (lib.lowPrio pass)
+    passage
+    # age-keygen -pq makes the post-quantum passage identity.
+    age
 
     # Custom scripts
     (pkgs.writeShellApplication {
