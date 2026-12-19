@@ -148,6 +148,10 @@
       :desc "Deadgrep project"
       "s p" #'deadgrep)
 
+(map! :after agda2-mode
+      :map agda2-mode-map
+      "M-q" #'fill-paragraph)
+
 (setq org-ditaa-jar-path "@ditaa@/lib/ditaa.jar")
 
 ;; Whenever you reconfigure a package, make sure to wrap your config in an
