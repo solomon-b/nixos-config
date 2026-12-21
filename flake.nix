@@ -92,6 +92,12 @@
     hermes-agent = {
       url = github:NousResearch/hermes-agent;
     };
+
+    # Keep this version equal to the version of pkgs.colmena.
+    colmena = {
+      url = github:zhaofengli/colmena/v0.5.0;
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -117,6 +123,7 @@
     , nix-darwin
     , nix-doom-emacs-unstraightened
     , hermes-agent
+    , colmena
     }:
     let
       system = "x86_64-linux";
@@ -363,6 +370,9 @@
           specialArgs = { inherit inputs; };
         };
       } // nixpkgs.lib.genAttrs serverNames mkServerSystem;
+
+      # Colmena 0.5 reads this output. It does not read `colmena`.
+      colmenaHive = colmena.lib.makeHive self.outputs.colmena;
 
       colmena =
         let
