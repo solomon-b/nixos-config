@@ -22,7 +22,7 @@
     passwordFile = config.sops.secrets.paperless-password.path;
     port = 9000;
     settings = {
-      PAPERLESS_CONSUMER_POLLING = 30;
+      PAPERLESS_CONSUMER_POLLING_INTERVAL = 30;
       # Keep these OFF /var/tmp: PrivateTmp=yes gives each paperless service a
       # private /var/tmp, and systemd-tmpfiles-clean ages it out (30d), deleting
       # SCRATCH_DIR from under the long-running worker -> consume_file fails with
