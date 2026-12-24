@@ -3,8 +3,8 @@
 
 {
   # Mount PostgreSQL data from NFS
-  fileSystems."/mnt/postgresql" = {
-    device = "192.168.5.6:/mnt/tank/postgresql";
+  fileSystems."/mnt/postgresql-17" = {
+    device = "192.168.5.6:/mnt/tank/postgresql-17";
     fsType = "nfs";
     options = [
       "defaults" # → rw,suid,dev,exec,auto,nouser,async
@@ -18,10 +18,10 @@
 
   services.postgresql = {
     enable = true;
-    dataDir = "/mnt/postgresql";
+    dataDir = "/mnt/postgresql-17/data";
     enableTCPIP = true;
-    extraPlugins = with pkgs.postgresql_14.pkgs; [ pgvector vectorchord ];
-    package = pkgs.postgresql_14;
+    extraPlugins = with pkgs.postgresql_17.pkgs; [ pgvector vectorchord ];
+    package = pkgs.postgresql_17;
 
     settings = {
       shared_preload_libraries = "vchord.so";
