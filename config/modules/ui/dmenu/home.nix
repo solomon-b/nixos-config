@@ -68,7 +68,7 @@ in
     highlight_bg =
     highlight_bold = True
     compact = False
-    pinentry = pinentry-gtk-2
+    pinentry = pinentry-gnome3
     wifi_icons = 󰤯󰤟󰤢󰤥󰤨
     format = {name:<{max_len_name}s}  {sec:<{max_len_sec}s} {icon:>4}
     list_saved = False

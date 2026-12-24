@@ -7,6 +7,8 @@
   };
 
   programs.ssh.startAgent = true;
+  # GNOME Keyring enables this agent by default. Only one SSH agent can run.
+  services.gnome.gcr-ssh-agent.enable = false;
 
   services.sshd.enable = true;
 

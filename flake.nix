@@ -1,6 +1,6 @@
 {
   inputs = {
-    nixpkgs.url = github:nixos/nixpkgs/nixos-26.05;
+    nixpkgs.url = github:nixos/nixpkgs/nixos-26.11;
     # nixos-* branches gate on Linux Hydra jobs only. The darwin branch gates on
     # macOS jobs, so work-macbook gets more binary cache hits.
     nixpkgs-darwin.url = github:nixos/nixpkgs/nixpkgs-26.05-darwin;
@@ -11,8 +11,15 @@
     };
 
     home-manager = {
-      url = github:nix-community/home-manager/release-26.05;
+      url = github:nix-community/home-manager/release-26.11;
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # The home-manager release must match nixpkgs-darwin. Remove this when
+    # nixpkgs-darwin moves to 26.11.
+    home-manager-darwin = {
+      url = github:nix-community/home-manager/release-26.05;
+      inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
 
     disko = {
@@ -95,7 +102,7 @@
 
     # Keep this version equal to the version of pkgs.colmena.
     colmena = {
-      url = github:zhaofengli/colmena/v0.5.0;
+      url = github:zhaofengli/colmena/v0.6.0;
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -107,6 +114,7 @@
     , unstable
     , flake-utils
     , home-manager
+    , home-manager-darwin
     , disko
     , sops-nix
     , nixos-generators
@@ -296,7 +304,7 @@
         pkgs = darwinPkgs;
         modules = [
           ./config/machines/personal-computers/work-macbook
-          home-manager.darwinModules.home-manager
+          home-manager-darwin.darwinModules.home-manager
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;

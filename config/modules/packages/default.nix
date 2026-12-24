@@ -83,7 +83,7 @@
     scrot
 
     # Desktop Secrets
-    pinentry-gtk2
+    pinentry-gnome3
     # TODO: Remove pass when the passage migration is complete.
     # lowPrio lets the passmenu wrapper in ui/dmenu win.
     (lib.lowPrio pass)
@@ -129,11 +129,8 @@
     # Remote Desktop
     tigervnc
 
-    # Misc Graphical Tools
-    zotero
-
     # Emulation
-    wineWowPackages.stable
+    wineWow64Packages.stable
     winetricks
 
     # Electronics

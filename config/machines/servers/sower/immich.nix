@@ -11,8 +11,8 @@ let
   photosLocation = "/mnt/immich";
 
   typesenseApiKey = "abcxyz123";
-  # Immich 2.x is end of life and marked insecure in 26.05. Use Immich 3.x
-  # and its module from unstable. Remove this when we move to 26.11.
+  # The Immich database is at 4.x, and 26.11 has 3.x. Use Immich and its module
+  # from unstable. Remove this when the stable channel has Immich 4.x.
   unstable-pkgs = inputs.unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 in
 {

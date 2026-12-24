@@ -67,7 +67,7 @@
 
   services.micasa = {
     enable = true;
-    package = inputs.micasa.packages.${pkgs.system}.default;
+    package = inputs.micasa.packages.${pkgs.stdenv.hostPlatform.system}.default;
     authorizedKeys = config.users.users.root.openssh.authorizedKeys.keys;
   };
 }

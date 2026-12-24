@@ -30,7 +30,7 @@ in
     };
 
     domain = "soulseek.service.home.arpa";
-    environmentFile = /var/lib/slskd/env;
+    environmentFile = "/var/lib/slskd/env";
     # Figure out how to use SOPS secrets:
     # environmentFile = config.sops.secrets.slskd.path;
   };

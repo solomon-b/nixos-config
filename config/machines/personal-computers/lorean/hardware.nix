@@ -11,7 +11,6 @@
 
   boot.initrd.luks.devices.CRYPT = {
     allowDiscards = true;
-    fallbackToPassword = true;
   };
 
   boot.kernelModules = [ "nfs" ];
