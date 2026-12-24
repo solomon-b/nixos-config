@@ -91,5 +91,15 @@
     '';
   };
 
+  # A TrueNAS Cloud Sync task uploads this directory to Backblaze. Upload the
+  # dumps, not dataDir. A file copy of a live data directory may not start.
+  services.postgresqlBackup = {
+    enable = true;
+    backupAll = true;
+    location = "/mnt/postgresql-17/backup";
+    compression = "zstd";
+    startAt = "*-*-* 03:30:00";
+  };
+
   networking.firewall.allowedTCPPorts = [ 5432 ];
 }
