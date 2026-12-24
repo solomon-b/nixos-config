@@ -44,10 +44,10 @@
 ;; Use `:pin' to specify a particular commit to install.
 ;; (package! builtin-package :pin "1a2b3c4d5e")
 
-;; The Emacs mode must agree with the agda binary from nixpkgs (2.8.0).
-;; This commit is the v2.8.0 tag of agda/agda. Change it together with agda.
-(package! agda-input :pin "3d04bacca842729f9c0869b9287256321b5f450f")
-(package! agda2-mode :pin "3d04bacca842729f9c0869b9287256321b5f450f")
+;; The Emacs mode must agree with the agda binary from nixpkgs (2.8.0.2).
+;; This commit is the v2.8.0.2 tag of agda/agda. Change it together with agda.
+(package! agda-input :pin "cccf42fa88eae25ccbe2623f489021d2075f6f73")
+(package! agda2-mode :pin "cccf42fa88eae25ccbe2623f489021d2075f6f73")
 
 
 ;; Doom's packages are pinned to a specific commit and updated from release to
