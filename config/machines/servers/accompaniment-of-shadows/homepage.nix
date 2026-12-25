@@ -431,6 +431,9 @@
                 type = "truenas";
                 url = "http://sandra-voi.home.arpa";
                 key = "{{HOMEPAGE_FILE_TRUENAS_KEY}}";
+                enablePools = true;
+                # SCALE and CORE report pool sizes differently.
+                nasType = "scale";
               };
             };
           }
