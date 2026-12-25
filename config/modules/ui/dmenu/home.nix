@@ -19,17 +19,11 @@ let
     '';
   };
 
-  pass-menu = pkgs.stdenv.mkDerivation {
-    name = "passmenu-wrapper";
-    dontUnpack = true;
-    nativeBuildInputs = [ pkgs.makeWrapper ];
-
-    installPhase = ''
-      mkdir -p $out/bin
-
-      makeWrapper ${pkgs.pass}/bin/passmenu $out/bin/passmenu \
-        --add-flags "-l 30 -nb '#2d2d2d' -nf '#cccccc' -sb '#333333' -sf '#cccccc'"
-    '';
+  # passage ships no passmenu, so this is a port of the one from pass.
+  pass-menu = pkgs.writeShellApplication {
+    name = "passmenu";
+    runtimeInputs = [ dmenu pkgs.passage pkgs.xdotool ];
+    text = builtins.readFile ./passmenu.sh;
   };
 
   emoji-prompt = pkgs.writeScriptBin "emoji-prompt" ''

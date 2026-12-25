@@ -40,7 +40,6 @@
     gnugrep
     gnumake
     inetutils
-    pass
     zlib
     zsh
     zsh-syntax-highlighting

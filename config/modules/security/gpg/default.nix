@@ -1,11 +1,6 @@
 { pkgs, ... }:
 
 {
-  programs.gnupg.agent = {
-    enable = true;
-    #enableSSHSupport = true;
-  };
-
   services.udev.packages = [ pkgs.yubikey-personalization ];
 
   services.pcscd.enable = true;
@@ -17,8 +12,4 @@
     pkgs.yubikey-manager
     #pkgs.yubikey-manager-qt
   ];
-
-  environment.variables = {
-    PASSAGE_AGE = "rage";
-  };
 }

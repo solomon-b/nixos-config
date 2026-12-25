@@ -103,8 +103,8 @@ install_truenas_vm() {
             mac=$(truenas_gen_mac)
             vnc_password=$(truenas_gen_vnc_password)
             # The VM does not exist, so an old entry here is from a failed run.
-            if ! echo "${vnc_password}" | pass insert -m -f "machine/${machine}/vnc-password" >/dev/null; then
-                gum log --level error "Cannot store the VNC password in pass at machine/${machine}/vnc-password."
+            if ! echo "${vnc_password}" | passage insert -m -f "machine/${machine}/vnc-password" >/dev/null; then
+                gum log --level error "Cannot store the VNC password in passage at machine/${machine}/vnc-password."
                 exit 1
             fi
             VNC_PASSWORD_MADE=1
@@ -222,7 +222,7 @@ main() {
 
     # ── 4. Pre-flight: LUKS key and user SSH keys (PCs only) ────────
     if [ "$IS_PC" -eq 1 ]; then
-        if ! pass show "machine/${MACHINE}/luks/key/0" >/dev/null 2>&1; then
+        if ! passage show "machine/${MACHINE}/luks/key/0" >/dev/null 2>&1; then
             gum log --level info "No LUKS password found for ${MACHINE}, creating one..."
             LUKS_PASS=$(gum input --password --placeholder "enter LUKS password...")
             if [ -z "$LUKS_PASS" ]; then
@@ -234,18 +234,18 @@ main() {
                 gum log --level error "Passwords do not match."
                 exit 1
             fi
-            echo "$LUKS_PASS" | pass insert -m "machine/${MACHINE}/luks/key/0"
-            gum log --level info "LUKS password stored in pass"
+            echo "$LUKS_PASS" | passage insert -m "machine/${MACHINE}/luks/key/0"
+            gum log --level info "LUKS password stored in passage"
         fi
 
-        if ! pass show "machine/${MACHINE}/solomon/ssh/private-key" >/dev/null 2>&1; then
+        if ! passage show "machine/${MACHINE}/solomon/ssh/private-key" >/dev/null 2>&1; then
             gum log --level info "No user SSH keys found for ${MACHINE}, generating..."
             ssh_temp=$(mktemp -d)
             ssh-keygen -t ed25519 -C "solomon@${MACHINE}" -f "${ssh_temp}/id_ed25519" -N ""
-            pass insert -m "machine/${MACHINE}/solomon/ssh/private-key" < "${ssh_temp}/id_ed25519"
-            pass insert -m "machine/${MACHINE}/solomon/ssh/public-key" < "${ssh_temp}/id_ed25519.pub"
+            passage insert -m "machine/${MACHINE}/solomon/ssh/private-key" < "${ssh_temp}/id_ed25519"
+            passage insert -m "machine/${MACHINE}/solomon/ssh/public-key" < "${ssh_temp}/id_ed25519.pub"
             rm -rf "$ssh_temp"
-            gum log --level info "User SSH keys generated and stored in pass"
+            gum log --level info "User SSH keys generated and stored in passage"
         fi
     fi
 
@@ -331,25 +331,25 @@ main() {
     # Not "install -d": the wrapper puts this package's own bin/install first in PATH.
     mkdir -p -m755 "$temp/etc/ssh"
 
-    if pass show "machine/${MACHINE}/ssh-host-key/ed25519/private" >/dev/null 2>&1; then
+    if passage show "machine/${MACHINE}/ssh-host-key/ed25519/private" >/dev/null 2>&1; then
         gum log --level info "SSH keys already exist for ${MACHINE}, using existing keys"
     else
         gum log --level info "Generating new SSH host keys for ${MACHINE}"
         ssh-keygen -t ed25519 -C "solomon@${MACHINE}" -f "${temp}/etc/ssh/ssh_host_ed25519_key" -N ""
         ssh-keygen -t rsa -C "solomon@${MACHINE}" -f "${temp}/etc/ssh/ssh_host_rsa_key" -N ""
 
-        gum log --level info "Storing SSH host keys in pass"
-        pass insert -m "machine/${MACHINE}/ssh-host-key/ed25519/private" < "${temp}/etc/ssh/ssh_host_ed25519_key"
-        pass insert -m "machine/${MACHINE}/ssh-host-key/ed25519/public" < "${temp}/etc/ssh/ssh_host_ed25519_key.pub"
-        pass insert -m "machine/${MACHINE}/ssh-host-key/rsa/private" < "${temp}/etc/ssh/ssh_host_rsa_key"
-        pass insert -m "machine/${MACHINE}/ssh-host-key/rsa/public" < "${temp}/etc/ssh/ssh_host_rsa_key.pub"
+        gum log --level info "Storing SSH host keys in passage"
+        passage insert -m "machine/${MACHINE}/ssh-host-key/ed25519/private" < "${temp}/etc/ssh/ssh_host_ed25519_key"
+        passage insert -m "machine/${MACHINE}/ssh-host-key/ed25519/public" < "${temp}/etc/ssh/ssh_host_ed25519_key.pub"
+        passage insert -m "machine/${MACHINE}/ssh-host-key/rsa/private" < "${temp}/etc/ssh/ssh_host_rsa_key"
+        passage insert -m "machine/${MACHINE}/ssh-host-key/rsa/public" < "${temp}/etc/ssh/ssh_host_rsa_key.pub"
     fi
 
-    gum log --level info "Retrieving SSH keys from pass for deployment"
-    pass "machine/${MACHINE}/ssh-host-key/ed25519/private" > "$temp/etc/ssh/ssh_host_ed25519_key"
-    pass "machine/${MACHINE}/ssh-host-key/ed25519/public"  > "$temp/etc/ssh/ssh_host_ed25519_key.pub"
-    pass "machine/${MACHINE}/ssh-host-key/rsa/private"      > "$temp/etc/ssh/ssh_host_rsa_key"
-    pass "machine/${MACHINE}/ssh-host-key/rsa/public"       > "$temp/etc/ssh/ssh_host_rsa_key.pub"
+    gum log --level info "Retrieving SSH keys from passage for deployment"
+    passage "machine/${MACHINE}/ssh-host-key/ed25519/private" > "$temp/etc/ssh/ssh_host_ed25519_key"
+    passage "machine/${MACHINE}/ssh-host-key/ed25519/public"  > "$temp/etc/ssh/ssh_host_ed25519_key.pub"
+    passage "machine/${MACHINE}/ssh-host-key/rsa/private"      > "$temp/etc/ssh/ssh_host_rsa_key"
+    passage "machine/${MACHINE}/ssh-host-key/rsa/public"       > "$temp/etc/ssh/ssh_host_rsa_key.pub"
 
     chmod 600 "$temp/etc/ssh/ssh_host_ed25519_key"
     chmod 644 "$temp/etc/ssh/ssh_host_ed25519_key.pub"
@@ -361,7 +361,7 @@ main() {
     if [ "$IS_PC" -eq 1 ]; then
         nixos-anywhere \
             --extra-files "$temp" \
-            --disk-encryption-keys /tmp/disk.key <(pass "machine/${MACHINE}/luks/key/0") \
+            --disk-encryption-keys /tmp/disk.key <(passage "machine/${MACHINE}/luks/key/0") \
             --flake ".#${MACHINE}" "root@${IP}" \
             --no-reboot
     else
@@ -371,7 +371,7 @@ main() {
     fi
 
     # The VM now boots from its disk, so it does not need the ISO.
-    # The installed system has the host keys from pass, not the ISO keys.
+    # The installed system has the host keys from passage, not the ISO keys.
     if [ -n "$TRUENAS_VM_ID" ]; then
         detach_installer_iso "$TRUENAS_VM_ID"
         ssh-keygen -R "${IP}" >/dev/null 2>&1 || true
@@ -395,16 +395,17 @@ main() {
           mkdir -p /mnt/home/${LOCAL_USER}/.ssh
 EOF
         gum log --level info "Copy user SSH keys"
-        pass "machine/${MACHINE}/solomon/ssh/private-key" | ssh "root@${IP}" "cat > /mnt/home/${LOCAL_USER}/.ssh/id_ed25519"
-        pass "machine/${MACHINE}/solomon/ssh/public-key"  | ssh "root@${IP}" "cat > /mnt/home/${LOCAL_USER}/.ssh/id_ed25519.pub"
+        passage "machine/${MACHINE}/solomon/ssh/private-key" | ssh "root@${IP}" "cat > /mnt/home/${LOCAL_USER}/.ssh/id_ed25519"
+        passage "machine/${MACHINE}/solomon/ssh/public-key"  | ssh "root@${IP}" "cat > /mnt/home/${LOCAL_USER}/.ssh/id_ed25519.pub"
         ssh "root@${IP}" "chmod -R 700 /mnt/home/${LOCAL_USER}/.ssh && chown -R ${LOCAL_UID}:${LOCAL_GID} /mnt/home/${LOCAL_USER}/.ssh"
 
         gum log --level info "Copy flake repo"
         rsync -chavzP ./ "root@${IP}:/mnt/etc/nixos/flake/"
         ssh "root@${IP}" "chown -R ${LOCAL_UID}:${LOCAL_GID} /mnt/etc/nixos/flake"
 
-        gum log --level info "Copy GPG"
-        rsync -chavzP "/home/${LOCAL_USER}/.gnupg" "root@${IP}:/mnt/home/${LOCAL_USER}/"
+        # A passage key never leaves its machine, so the new PC makes its own.
+        gum log --level info "After the first boot, run on ${MACHINE}: mkdir -m 700 ~/.passage && age-keygen -pq -o ~/.passage/identities"
+        gum log --level info "Then add its public key to .age-recipients in the passage store, and run passage reencrypt."
     fi
 
     # ── 12. Register with SOPS ──────────────────────────────────────
@@ -422,7 +423,7 @@ EOF
     if yq ".keys[] | anchor" .sops.yaml | grep -q "^${SYS_ANCHOR}$"; then
         gum log --level info "SOPS anchor &${SYS_ANCHOR} already exists, skipping"
     else
-        SYS_AGE_KEY=$(pass "machine/${MACHINE}/ssh-host-key/ed25519/public" | ssh-to-age)
+        SYS_AGE_KEY=$(passage "machine/${MACHINE}/ssh-host-key/ed25519/public" | ssh-to-age)
         if [[ ! "$SYS_AGE_KEY" =~ ^age1[a-z0-9]{58}$ ]]; then
             gum log --level error "Invalid age key derived for system: ${SYS_AGE_KEY}"
             exit 1
@@ -440,7 +441,7 @@ EOF
         if yq ".keys[] | anchor" .sops.yaml | grep -q "^${USER_ANCHOR}$"; then
             gum log --level info "SOPS anchor &${USER_ANCHOR} already exists, skipping"
         else
-            USER_AGE_KEY=$(pass "machine/${MACHINE}/solomon/ssh/public-key" | ssh-to-age)
+            USER_AGE_KEY=$(passage "machine/${MACHINE}/solomon/ssh/public-key" | ssh-to-age)
             if [[ ! "$USER_AGE_KEY" =~ ^age1[a-z0-9]{58}$ ]]; then
                 gum log --level error "Invalid age key derived for user: ${USER_AGE_KEY}"
                 exit 1
@@ -463,7 +464,7 @@ EOF
     fi
 
     if [ "$VNC_PASSWORD_MADE" -eq 1 ]; then
-        gum log --level info "VNC password for the TrueNAS console is in pass at machine/${MACHINE}/vnc-password."
+        gum log --level info "VNC password for the TrueNAS console is in passage at machine/${MACHINE}/vnc-password."
     fi
 }
 

@@ -27,7 +27,7 @@ setup() {
       log) shift; echo "$*" >&2 ;;
     esac
   }
-  pass() { echo "pass $*" >> "$CALLS"; cat > /dev/null; }
+  passage() { echo "passage $*" >> "$CALLS"; cat > /dev/null; }
   ssh() { echo "ssh $*" >> "$CALLS"; return "$SSH_OK"; }
   truenas_load_key() { :; }
   truenas_zvol_exists() { return 1; }
@@ -61,7 +61,7 @@ setup() {
   install_truenas_vm caleuche 2> "$BATS_TEST_TMPDIR/err"
   [ "$IP" = "192.168.5.106" ]
   [ "$TRUENAS_VM_ID" = "12" ]
-  grep -q '^pass insert -m -f machine/caleuche/vnc-password$' "$CALLS"
+  grep -q '^passage insert -m -f machine/caleuche/vnc-password$' "$CALLS"
   grep -q "^ensure_iso $INSTALLER_ISO/iso/NixOS.iso$" "$CALLS"
   grep -qE '^create_vm caleuche 2 4 50 00:a0:98:[0-9a-f:]{8} /mnt/virtual-machines/iso/x.iso [A-Za-z0-9]{8}$' "$CALLS"
   grep -q '^start_vm 12$' "$CALLS"
@@ -115,7 +115,7 @@ setup() {
   run install_truenas_vm caleuche
   [ "$status" -eq 1 ]
   [[ "$output" == *"virtual-machines/caleuche"* ]]
-  ! grep -qE '^pass|ensure_iso|create_vm' "$CALLS"
+  ! grep -qE '^passage|ensure_iso|create_vm' "$CALLS"
 }
 
 @test "a failed ISO build stops the run before the upload" {
@@ -129,9 +129,9 @@ setup() {
   ! grep -qE '^find|ensure_iso|create_vm' "$CALLS"
 }
 
-@test "a failed pass insert stops the run before the VM is made" {
+@test "a failed passage insert stops the run before the VM is made" {
   CHECK_RESULT=absent
-  pass() { cat > /dev/null; return 1; }
+  passage() { cat > /dev/null; return 1; }
   printf '%s\n' 2 4 50 192.168.5.106 > "$INPUTS"
   run install_truenas_vm caleuche
   [ "$status" -eq 1 ]
@@ -158,8 +158,8 @@ setup() {
 @test "a VNC password left by an earlier failed run does not block a re-run" {
   CHECK_RESULT=absent
   printf '%s\n' 2 4 50 192.168.5.106 > "$INPUTS"
-  # Like pass with an existing entry: insert without -f fails.
-  pass() { echo "pass $*" >> "$CALLS"; cat > /dev/null; [[ " $* " == *" -f "* ]]; }
+  # Like passage with an existing entry: insert without -f fails.
+  passage() { echo "passage $*" >> "$CALLS"; cat > /dev/null; [[ " $* " == *" -f "* ]]; }
   run install_truenas_vm caleuche
   [ "$status" -eq 0 ]
   grep -q create_vm "$CALLS"

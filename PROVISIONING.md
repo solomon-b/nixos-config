@@ -6,7 +6,7 @@ TrueNAS box, install NixOS on it, and get it ready for colmena.
 ## TrueNAS facts
 
 - Host: `sandra-voi.home.arpa`, TrueNAS CORE 13.0.
-- API key: in `pass` at `service/truenas/api/nixos-installer`.
+- API key: in `passage` at `service/truenas/api/nixos-installer`.
 - VM disks: thick zvols in the pool `virtual-machines`.
 - New VMs match the existing VMs: UEFI boot, VirtIO disk, VirtIO NIC on
   `igb0`, and a VNC console with a password.
@@ -38,7 +38,7 @@ TrueNAS box, install NixOS on it, and get it ready for colmena.
 The flake finds every directory under `config/machines/servers/`, so a
 new server needs no change to `flake.nix`.
 
-The VNC password for the TrueNAS console is in `pass` at
+The VNC password for the TrueNAS console is in `passage` at
 `machine/<name>/vnc-password`.
 
 ## If the install fails
@@ -63,5 +63,5 @@ VM from the installer ISO (`nix build '.#nixos-iso'`) first.
 3. Remove `config/machines/servers/<name>/` and commit.
 4. Remove the machine from `.sops.yaml`, then run
    `sops updatekeys --yes secrets.yaml`.
-5. Run `pass rm -r machine/<name>`.
+5. Run `passage rm -r machine/<name>`.
 6. Remove the UniFi reservation and the coredns line.

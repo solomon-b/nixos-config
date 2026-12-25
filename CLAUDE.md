@@ -62,7 +62,7 @@ Each server has a specific role:
 
 ### Secret Management
 - Secrets stored in `secrets.yaml` encrypted with SOPS
-- Machine SSH host keys stored in `pass` under `machine/${MACHINE}/ssh-host-key/`
+- Machine SSH host keys stored in `passage` under `machine/${MACHINE}/ssh-host-key/`
 - Age keys derived from SSH host keys for SOPS encryption
 - Primary user passwords managed through SOPS
 

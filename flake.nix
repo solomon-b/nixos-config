@@ -216,7 +216,7 @@
     {
       formatter."${system}" = pkgs.nixpkgs-fmt;
       devShells."${system}".default = pkgs.mkShell {
-        nativeBuildInputs = [ pkgs.colmena pkgs.just pkgs.nixpkgs-fmt pkgs.pass pkgs.sops ];
+        nativeBuildInputs = [ pkgs.colmena pkgs.just pkgs.nixpkgs-fmt pkgs.passage pkgs.sops ];
       };
 
       packages.x86_64-linux = {
@@ -242,7 +242,7 @@
           in
           pkgs.symlinkJoin {
             name = "install";
-            paths = [ pkgs.curl pkgs.gum pkgs.jq pkgs.pass pkgs.openssh pkgs.rsync pkgs.ssh-to-age pkgs.sops pkgs.yq-go nixos-anywhere-pkg script ];
+            paths = [ pkgs.curl pkgs.gum pkgs.jq pkgs.passage pkgs.openssh pkgs.rsync pkgs.ssh-to-age pkgs.sops pkgs.yq-go nixos-anywhere-pkg script ];
             buildInputs = [ pkgs.makeWrapper ];
             postBuild = "wrapProgram $out/bin/install --prefix PATH : $out/bin --set INSTALLER_LIB_DIR ${./installer/lib}";
           };

@@ -17,11 +17,11 @@ readonly TRUENAS_MARKER="created by nixos-config installer"
 readonly TRUENAS_ISO_DIR="/mnt/virtual-machines/iso"
 readonly TRUENAS_KEY_PASS_PATH="service/truenas/api/nixos-installer"
 
-# Read the API key from pass into TRUENAS_API_KEY.
+# Read the API key from passage into TRUENAS_API_KEY.
 truenas_load_key() {
-    TRUENAS_API_KEY=$(pass show "${TRUENAS_KEY_PASS_PATH}" 2>/dev/null | head -n1) || true
+    TRUENAS_API_KEY=$(passage show "${TRUENAS_KEY_PASS_PATH}" 2>/dev/null | head -n1) || true
     if [ -z "${TRUENAS_API_KEY}" ]; then
-        echo "Cannot read the TrueNAS API key from pass at ${TRUENAS_KEY_PASS_PATH}." >&2
+        echo "Cannot read the TrueNAS API key from passage at ${TRUENAS_KEY_PASS_PATH}." >&2
         return 1
     fi
 }
