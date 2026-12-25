@@ -351,6 +351,16 @@ main() {
     passage "machine/${MACHINE}/ssh-host-key/rsa/private"      > "$temp/etc/ssh/ssh_host_rsa_key"
     passage "machine/${MACHINE}/ssh-host-key/rsa/public"       > "$temp/etc/ssh/ssh_host_rsa_key.pub"
 
+    if ! passage show "machine/${MACHINE}/age-key/private" >/dev/null 2>&1; then
+        gum log --level info "Generating a new SOPS age key for ${MACHINE}"
+        age-keygen -pq 2>/dev/null | passage insert -m "machine/${MACHINE}/age-key/private"
+        passage "machine/${MACHINE}/age-key/private" | age-keygen -y | passage insert -m "machine/${MACHINE}/age-key/public"
+    fi
+    mkdir -p "$temp/var/lib/sops-nix"
+    passage "machine/${MACHINE}/age-key/private" > "$temp/var/lib/sops-nix/key.txt"
+    chmod 700 "$temp/var/lib/sops-nix"
+    chmod 600 "$temp/var/lib/sops-nix/key.txt"
+
     chmod 600 "$temp/etc/ssh/ssh_host_ed25519_key"
     chmod 644 "$temp/etc/ssh/ssh_host_ed25519_key.pub"
     chmod 600 "$temp/etc/ssh/ssh_host_rsa_key"
@@ -406,6 +416,7 @@ EOF
         # A passage key never leaves its machine, so the new PC makes its own.
         gum log --level info "After the first boot, run on ${MACHINE}: mkdir -m 700 ~/.passage && age-keygen -pq -o ~/.passage/identities"
         gum log --level info "Then add its public key to .age-recipients in the passage store, and run passage reencrypt."
+        gum log --level info "To open SOPS files there, copy that key to ~/.config/sops/age/keys.txt and add its public key to .sops.yaml as solomon_${MACHINE}."
     fi
 
     # ── 12. Register with SOPS ──────────────────────────────────────
@@ -423,34 +434,15 @@ EOF
     if yq ".keys[] | anchor" .sops.yaml | grep -q "^${SYS_ANCHOR}$"; then
         gum log --level info "SOPS anchor &${SYS_ANCHOR} already exists, skipping"
     else
-        SYS_AGE_KEY=$(passage "machine/${MACHINE}/ssh-host-key/ed25519/public" | ssh-to-age)
-        if [[ ! "$SYS_AGE_KEY" =~ ^age1[a-z0-9]{58}$ ]]; then
-            gum log --level error "Invalid age key derived for system: ${SYS_AGE_KEY}"
+        SYS_AGE_KEY=$(passage "machine/${MACHINE}/age-key/public")
+        if [[ ! "$SYS_AGE_KEY" =~ ^age1pq1[a-z0-9]+$ ]]; then
+            gum log --level error "Invalid post-quantum age key for system: ${SYS_AGE_KEY}"
             exit 1
         fi
-        gum log --level info "Derived system age key for ${MACHINE}: ${SYS_AGE_KEY}"
+        gum log --level info "Registering the system age key for ${MACHINE}"
         yq -i ".keys += \"${SYS_AGE_KEY}\" | .keys[-1] anchor = \"${SYS_ANCHOR}\"" .sops.yaml
         yq -i ".creation_rules[0].key_groups[0].age += alias(\"${SYS_ANCHOR}\")" .sops.yaml
         SOPS_UPDATED=1
-    fi
-
-    # Register user key (PCs only)
-    if [ "$IS_PC" -eq 1 ]; then
-        USER_ANCHOR="solomon_${MACHINE}"
-
-        if yq ".keys[] | anchor" .sops.yaml | grep -q "^${USER_ANCHOR}$"; then
-            gum log --level info "SOPS anchor &${USER_ANCHOR} already exists, skipping"
-        else
-            USER_AGE_KEY=$(passage "machine/${MACHINE}/solomon/ssh/public-key" | ssh-to-age)
-            if [[ ! "$USER_AGE_KEY" =~ ^age1[a-z0-9]{58}$ ]]; then
-                gum log --level error "Invalid age key derived for user: ${USER_AGE_KEY}"
-                exit 1
-            fi
-            gum log --level info "Derived user age key for ${MACHINE}: ${USER_AGE_KEY}"
-            yq -i ".keys += \"${USER_AGE_KEY}\" | .keys[-1] anchor = \"${USER_ANCHOR}\"" .sops.yaml
-            yq -i ".creation_rules[0].key_groups[0].age += alias(\"${USER_ANCHOR}\")" .sops.yaml
-            SOPS_UPDATED=1
-        fi
     fi
 
     if [ "$SOPS_UPDATED" -eq 1 ]; then

@@ -192,6 +192,7 @@
           # A host can set its own default sops file.
           sops = {
             defaultSopsFile = nixpkgs.lib.mkDefault ./secrets.yaml;
+            age.keyFile = "/var/lib/sops-nix/key.txt";
             secrets.primary-user-password = { };
           };
         })
@@ -242,7 +243,7 @@
           in
           pkgs.symlinkJoin {
             name = "install";
-            paths = [ pkgs.curl pkgs.gum pkgs.jq pkgs.passage pkgs.openssh pkgs.rsync pkgs.ssh-to-age pkgs.sops pkgs.yq-go nixos-anywhere-pkg script ];
+            paths = [ pkgs.age pkgs.curl pkgs.gum pkgs.jq pkgs.passage pkgs.openssh pkgs.rsync pkgs.sops pkgs.yq-go nixos-anywhere-pkg script ];
             buildInputs = [ pkgs.makeWrapper ];
             postBuild = "wrapProgram $out/bin/install --prefix PATH : $out/bin --set INSTALLER_LIB_DIR ${./installer/lib}";
           };
@@ -322,6 +323,7 @@
             ({ ... }: {
               sops = {
                 defaultSopsFile = ./secrets.yaml;
+                age.keyFile = "/var/lib/sops-nix/key.txt";
                 secrets.primary-user-password = { };
               };
 
@@ -354,6 +356,7 @@
             ({ ... }: {
               sops = {
                 defaultSopsFile = ./secrets.yaml;
+                age.keyFile = "/var/lib/sops-nix/key.txt";
                 secrets.primary-user-password = { };
               };
 

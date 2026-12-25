@@ -43,11 +43,7 @@ This is a NixOS flake configuration managing a homelab with personal computers a
 Each server has a specific role:
 - **accompaniment-of-shadows**: nginx reverse proxy, docker orchestration
 - **apollyon**: qBittorrent
-- **madonna-of-the-wasps**: Tailscale exit node and subnet relay
-- **silence-under-snow**: DNS server
 - **sower**: Media streaming (Immich, Jellyfin, Podgrab, TubeArchivist, Navidrome)
-- **storm-bird**: Monitoring (Prometheus/Grafana/Uptime)
-- **transfigured-night**: PostgreSQL service
 
 ### Machine Provisioning Workflow
 1. Boot from custom ISO with SSH keys
@@ -63,7 +59,7 @@ Each server has a specific role:
 ### Secret Management
 - Secrets stored in `secrets.yaml` encrypted with SOPS
 - Machine SSH host keys stored in `passage` under `machine/${MACHINE}/ssh-host-key/`
-- Age keys derived from SSH host keys for SOPS encryption
+- Each host has its own age key for SOPS at `/var/lib/sops-nix/key.txt`, stored in `passage` under `machine/${MACHINE}/age-key/`
 - Primary user passwords managed through SOPS
 
 ### Home Manager Integration
