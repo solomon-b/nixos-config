@@ -34,6 +34,9 @@
     eww
     kmonad
     stix-two
+    # Ubuntu has OpenSSH 8.9, which has no post-quantum key type.
+    # The Ubuntu ssh_config uses a GSSAPI option that plain openssh rejects.
+    openssh_gssapi
     (agda.withPackages (p: [ p._1lab p.standard-library ]))
   ];
 
