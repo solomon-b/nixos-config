@@ -193,6 +193,8 @@
           sops = {
             defaultSopsFile = nixpkgs.lib.mkDefault ./secrets.yaml;
             age.keyFile = "/var/lib/sops-nix/key.txt";
+            # The default adds the SSH host key, which is not post-quantum.
+            age.sshKeyPaths = [ ];
             secrets.primary-user-password = { };
           };
         })
@@ -324,6 +326,8 @@
               sops = {
                 defaultSopsFile = ./secrets.yaml;
                 age.keyFile = "/var/lib/sops-nix/key.txt";
+                # The default adds the SSH host key, which is not post-quantum.
+                age.sshKeyPaths = [ ];
                 secrets.primary-user-password = { };
               };
 
@@ -357,6 +361,8 @@
               sops = {
                 defaultSopsFile = ./secrets.yaml;
                 age.keyFile = "/var/lib/sops-nix/key.txt";
+                # The default adds the SSH host key, which is not post-quantum.
+                age.sshKeyPaths = [ ];
                 secrets.primary-user-password = { };
               };
 
