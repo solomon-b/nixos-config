@@ -4,6 +4,10 @@
     enable = true;
     settings.PasswordAuthentication = false;
     extraConfig = "PermitUserEnvironment yes";
+    # The default also has RSA and ed25519 keys, which are not post-quantum.
+    hostKeys = [
+      { type = "mldsa44-ed25519"; path = "/etc/ssh/ssh_host_mldsa44_ed25519_key"; }
+    ];
   };
 
   programs.ssh.startAgent = true;
@@ -12,7 +16,6 @@
 
   services.sshd.enable = true;
 
-  # Clients must know these keys before the hosts remove their ed25519 host keys.
   programs.ssh.knownHosts = lib.mapAttrs (_: publicKey: { inherit publicKey; }) (import ./host-keys.nix);
 
   primary-user.openssh.authorizedKeys.keys = import ./public-keys.nix;

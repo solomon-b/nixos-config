@@ -331,25 +331,21 @@ main() {
     # Not "install -d": the wrapper puts this package's own bin/install first in PATH.
     mkdir -p -m755 "$temp/etc/ssh"
 
-    if passage show "machine/${MACHINE}/ssh-host-key/ed25519/private" >/dev/null 2>&1; then
-        gum log --level info "SSH keys already exist for ${MACHINE}, using existing keys"
+    if passage show "machine/${MACHINE}/ssh-host-key/mldsa44/private" >/dev/null 2>&1; then
+        gum log --level info "SSH host key already exists for ${MACHINE}, using the existing key"
     else
-        gum log --level info "Generating new SSH host keys for ${MACHINE}"
-        ssh-keygen -t ed25519 -C "solomon@${MACHINE}" -f "${temp}/etc/ssh/ssh_host_ed25519_key" -N ""
-        ssh-keygen -t rsa -C "solomon@${MACHINE}" -f "${temp}/etc/ssh/ssh_host_rsa_key" -N ""
+        gum log --level info "Generating a new SSH host key for ${MACHINE}"
+        ssh-keygen -t mldsa44-ed25519 -C "root@${MACHINE}" -f "${temp}/etc/ssh/ssh_host_mldsa44_ed25519_key" -N ""
 
-        gum log --level info "Storing SSH host keys in passage"
-        passage insert -m "machine/${MACHINE}/ssh-host-key/ed25519/private" < "${temp}/etc/ssh/ssh_host_ed25519_key"
-        passage insert -m "machine/${MACHINE}/ssh-host-key/ed25519/public" < "${temp}/etc/ssh/ssh_host_ed25519_key.pub"
-        passage insert -m "machine/${MACHINE}/ssh-host-key/rsa/private" < "${temp}/etc/ssh/ssh_host_rsa_key"
-        passage insert -m "machine/${MACHINE}/ssh-host-key/rsa/public" < "${temp}/etc/ssh/ssh_host_rsa_key.pub"
+        gum log --level info "Storing the SSH host key in passage"
+        passage insert -m "machine/${MACHINE}/ssh-host-key/mldsa44/private" < "${temp}/etc/ssh/ssh_host_mldsa44_ed25519_key"
+        passage insert -m "machine/${MACHINE}/ssh-host-key/mldsa44/public" < "${temp}/etc/ssh/ssh_host_mldsa44_ed25519_key.pub"
+        gum log --level info "Add the public key to config/modules/security/sshd/host-keys.nix, so that the other machines trust ${MACHINE}"
     fi
 
-    gum log --level info "Retrieving SSH keys from passage for deployment"
-    passage "machine/${MACHINE}/ssh-host-key/ed25519/private" > "$temp/etc/ssh/ssh_host_ed25519_key"
-    passage "machine/${MACHINE}/ssh-host-key/ed25519/public"  > "$temp/etc/ssh/ssh_host_ed25519_key.pub"
-    passage "machine/${MACHINE}/ssh-host-key/rsa/private"      > "$temp/etc/ssh/ssh_host_rsa_key"
-    passage "machine/${MACHINE}/ssh-host-key/rsa/public"       > "$temp/etc/ssh/ssh_host_rsa_key.pub"
+    gum log --level info "Retrieving the SSH host key from passage for deployment"
+    passage "machine/${MACHINE}/ssh-host-key/mldsa44/private" > "$temp/etc/ssh/ssh_host_mldsa44_ed25519_key"
+    passage "machine/${MACHINE}/ssh-host-key/mldsa44/public"  > "$temp/etc/ssh/ssh_host_mldsa44_ed25519_key.pub"
 
     if ! passage show "machine/${MACHINE}/age-key/private" >/dev/null 2>&1; then
         gum log --level info "Generating a new SOPS age key for ${MACHINE}"
@@ -361,10 +357,8 @@ main() {
     chmod 700 "$temp/var/lib/sops-nix"
     chmod 600 "$temp/var/lib/sops-nix/key.txt"
 
-    chmod 600 "$temp/etc/ssh/ssh_host_ed25519_key"
-    chmod 644 "$temp/etc/ssh/ssh_host_ed25519_key.pub"
-    chmod 600 "$temp/etc/ssh/ssh_host_rsa_key"
-    chmod 644 "$temp/etc/ssh/ssh_host_rsa_key.pub"
+    chmod 600 "$temp/etc/ssh/ssh_host_mldsa44_ed25519_key"
+    chmod 644 "$temp/etc/ssh/ssh_host_mldsa44_ed25519_key.pub"
 
     # ── 10. Run nixos-anywhere ──────────────────────────────────────
     gum log --level info "Installing NixOS to the host system with our secrets"
@@ -381,7 +375,7 @@ main() {
     fi
 
     # The VM now boots from its disk, so it does not need the ISO.
-    # The installed system has the host keys from passage, not the ISO keys.
+    # The installed system has the host key from passage, not the ISO keys.
     if [ -n "$TRUENAS_VM_ID" ]; then
         detach_installer_iso "$TRUENAS_VM_ID"
         ssh-keygen -R "${IP}" >/dev/null 2>&1 || true
