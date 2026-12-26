@@ -1,5 +1,88 @@
-{ ... }:
+{ lib, ... }:
 
+let
+  # Each server has two addresses. A client gets the address for the network
+  # that its query came from, so names still work when Tailscale is down.
+  servers = {
+    accompaniment-of-shadows = {
+      lan = "192.168.5.105";
+      tailscale = "100.123.147.26";
+      services = [
+        "bazarr"
+        "forgejo"
+        "grafana"
+        "homebox"
+        "homepage"
+        "lubelogger"
+        "paperless"
+        "planka"
+        "profilarr"
+        "prowlarr"
+        "qbittorrent"
+        "radarr"
+        "sabnzbd"
+        "sonarr"
+        "uptime"
+      ];
+    };
+
+    sower = {
+      lan = "192.168.5.7";
+      tailscale = "100.80.98.4";
+      services = [
+        "home-assistant"
+        "immich"
+        "jellyfin"
+        "jellyseerr"
+        "navidrome"
+        "soulseek"
+        "tubearchivist"
+        "zigbee2mqtt"
+      ];
+    };
+
+    caleuche = {
+      lan = "192.168.5.106";
+      tailscale = "100.105.77.22";
+      services = [ "hermes" ];
+    };
+  };
+
+  # These names have the same address on both networks. Tailscale clients reach
+  # them through the subnet route.
+  machines = {
+    "sandra-voi.home.arpa" = "192.168.5.6";
+    "apollyon" = "192.168.5.104";
+  };
+
+  machineRecords = lib.mapAttrsToList (name: address: "${address} ${name}") machines;
+
+  serviceRecords = network:
+    lib.concatMap
+      (server: map (service: "${server.${network}} ${service}.service.home.arpa") server.services)
+      (lib.attrValues servers);
+
+  # The server block for the clients of one network, "lan" or "tailscale".
+  serverBlock = network: ''
+    .:53 {
+        bind ${servers.accompaniment-of-shadows.${network}}
+
+        cache 30
+        errors
+        log
+
+        forward . 1.1.1.1 1.0.0.1 {
+            except home.arpa
+        }
+
+        hosts {
+            ${lib.concatStringsSep "\n        " (machineRecords ++ serviceRecords network)}
+
+            fallthrough
+        }
+    }
+  '';
+in
 {
   boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
 
@@ -15,114 +98,6 @@
 
   services.coredns = {
     enable = true;
-    config = ''
-      # Block 1: Tailscale clients (queries to 100.123.147.26)
-      .:53 {
-          bind 100.123.147.26
-
-          cache 30
-          errors
-          log
-
-          forward . 1.1.1.1 1.0.0.1 {
-              except home.arpa
-          }
-
-          hosts {
-              # Machines without Tailscale (accessed via subnet route)
-              192.168.5.6   sandra-voi.home.arpa
-              192.168.5.104 apollyon
-
-              # Services on accompaniment-of-shadows (Tailscale IP)
-              100.123.147.26 forgejo.service.home.arpa
-              100.123.147.26 homebox.service.home.arpa
-              100.123.147.26 homepage.service.home.arpa
-              100.123.147.26 lubelogger.service.home.arpa
-              100.123.147.26 qbittorrent.service.home.arpa
-              100.123.147.26 bazarr.service.home.arpa
-              100.123.147.26 lidarr.service.home.arpa
-              100.123.147.26 prowlarr.service.home.arpa
-              100.123.147.26 profilarr.service.home.arpa
-              100.123.147.26 radarr.service.home.arpa
-              100.123.147.26 sonarr.service.home.arpa
-              100.123.147.26 sabnzbd.service.home.arpa
-              100.123.147.26 planka.service.home.arpa
-              100.123.147.26 paperless.service.home.arpa
-              100.123.147.26 grafana.service.home.arpa
-              100.123.147.26 uptime.service.home.arpa
-
-              # Services on sower (Tailscale IP)
-              100.80.98.4 jellyfin.service.home.arpa
-              100.80.98.4 jellyseerr.service.home.arpa
-              100.80.98.4 podgrab.service.home.arpa
-              100.80.98.4 navidrome.service.home.arpa
-              100.80.98.4 immich.service.home.arpa
-              100.80.98.4 tubearchivist.service.home.arpa
-              100.80.98.4 home-assistant.service.home.arpa
-              100.80.98.4 zigbee2mqtt.service.home.arpa
-              100.80.98.4 soulseek.service.home.arpa
-              100.80.98.4 wikipedia.service.home.arpa
-
-              # Services on caleuche (Tailscale IP)
-              100.105.77.22 hermes.service.home.arpa
-
-              fallthrough
-          }
-      }
-
-      # Block 2: LAN clients (queries to 192.168.5.105)
-      .:53 {
-          bind 192.168.5.105
-
-          cache 30
-          errors
-          log
-
-          forward . 1.1.1.1 1.0.0.1 {
-              except home.arpa
-          }
-
-          hosts {
-              # Machines on LAN
-              192.168.5.6   sandra-voi.home.arpa
-              192.168.5.104 apollyon
-
-              # Services on accompaniment-of-shadows (local IP)
-              192.168.5.105 forgejo.service.home.arpa
-              192.168.5.105 homebox.service.home.arpa
-              192.168.5.105 homepage.service.home.arpa
-              192.168.5.105 lubelogger.service.home.arpa
-              192.168.5.105 qbittorrent.service.home.arpa
-              192.168.5.105 bazarr.service.home.arpa
-              192.168.5.105 lidarr.service.home.arpa
-              192.168.5.105 prowlarr.service.home.arpa
-              192.168.5.105 profilarr.service.home.arpa
-              192.168.5.105 radarr.service.home.arpa
-              192.168.5.105 sonarr.service.home.arpa
-              192.168.5.105 sabnzbd.service.home.arpa
-              192.168.5.105 planka.service.home.arpa
-              192.168.5.105 paperless.service.home.arpa
-              192.168.5.105 grafana.service.home.arpa
-              192.168.5.105 uptime.service.home.arpa
-
-              # Services on sower (local IP)
-              192.168.5.7 jellyfin.service.home.arpa
-              192.168.5.7 jellyseerr.service.home.arpa
-              192.168.5.7 podgrab.service.home.arpa
-              192.168.5.7 navidrome.service.home.arpa
-              192.168.5.7 immich.service.home.arpa
-              192.168.5.7 tubearchivist.service.home.arpa
-              192.168.5.7 home-assistant.service.home.arpa
-              192.168.5.7 zigbee2mqtt.service.home.arpa
-              192.168.5.7 soulseek.service.home.arpa
-              192.168.5.7 wikipedia.service.home.arpa
-
-              # Services on caleuche (local IP)
-              192.168.5.106 hermes.service.home.arpa
-
-              fallthrough
-          }
-      }
-    '';
+    config = lib.concatMapStringsSep "\n" serverBlock [ "tailscale" "lan" ];
   };
 }
