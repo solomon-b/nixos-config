@@ -11,6 +11,7 @@
     #./podgrab.nix
     ./soulseek.nix
     ./navidrome.nix
+    ./tailscale.nix
     ./tubearchivist.nix
 
     ../../../profiles/physical-machine
