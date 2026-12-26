@@ -24,7 +24,7 @@ in
       downloads = "/mnt/slskd/downloads";
       incomplete = "/mnt/slskd/incomplete";
     };
-    settings.integration.scripts.beets_queue = {
+    settings.integrations.scripts.beets_queue = {
       on = [ "DownloadDirectoryComplete" ];
       run.executable = "${slskd-queue-download}/bin/slskd-queue-download";
     };
