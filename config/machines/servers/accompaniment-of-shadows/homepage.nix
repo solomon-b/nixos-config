@@ -253,12 +253,6 @@
             };
           }
           {
-            Podgrab = {
-              href = "http://podgrab.service.home.arpa";
-              description = "Podcast Management";
-            };
-          }
-          {
             immich = {
               href = "http://immich.service.home.arpa";
               icon = "immich";
@@ -414,13 +408,6 @@
                   { field.data = "total_credits"; label = "Bought"; format = "float"; prefix = "$"; }
                 ];
               };
-            };
-          }
-          {
-            "tt-rss" = {
-              href = "http://tt-rss.service.home.arpa";
-              icon = "tiny-tiny-rss";
-              description = "Feed Reader";
             };
           }
           {
